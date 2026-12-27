@@ -3,3 +3,4 @@ Werkzeug==3.1.9
 requests==2.33.0
 pyotp==2.9.0
 cryptography==50.0.2
+qrcode==8.3.1

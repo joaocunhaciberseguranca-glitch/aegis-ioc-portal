@@ -27,8 +27,8 @@ jobs:
           pip install -r requirements-dev.txt
 
       - name: Run pytest
-        run: pytest -v
+        run: python -m pytest -v
 
       - name: Run Bandit (SAST)
         if: matrix.python-version == '3.13'
-        run: bandit -r app.py -ll
+        run: python -m bandit -r app.py -ll
