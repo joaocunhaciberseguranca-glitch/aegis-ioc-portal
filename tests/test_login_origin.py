@@ -2,8 +2,8 @@ def test_login_template_fetch_and_csrf(portal):
     response = portal.app.test_client().get('/login')
     assert response.status_code == 200
     assert b'id="login-form"' in response.data
-    assert b'new URLSearchParams(new FormData(form))' in response.data
-    assert b"credentials: 'same-origin'" in response.data
+    assert b'method="POST"' in response.data
+    assert b'name="csrf_token"' in response.data
     assert "'unsafe-inline'" not in response.headers['Content-Security-Policy']
 
 

@@ -50,6 +50,9 @@ def test_change_password_flow_with_origin(portal):
     )
     assert r_login.status_code == 302
 
+    # session.clear() rotates the session after login (session-fixation protection),
+    # so fetch the authenticated page to initialize a fresh CSRF token.
+    c.get(r_login.headers["Location"])
     with c.session_transaction() as sess:
         csrf_after = sess["csrf_token"]
 
