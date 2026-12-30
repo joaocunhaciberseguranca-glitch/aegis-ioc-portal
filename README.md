@@ -1,6 +1,7 @@
 # `aegis-ioc-portal` — Vendor-Agnostic Firewall IoC Management Portal (1-by-1 CLI Exporters & EDL Threat Feeds)
 
 [![CI](https://github.com/joaocunhaciberseguranca-glitch/aegis-ioc-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/joaocunhaciberseguranca-glitch/aegis-ioc-portal/actions/workflows/ci.yml)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/19098/badge)](https://www.bestpractices.dev/projects/19098)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
 [![Security](https://img.shields.io/badge/OWASP-Hardened%20%7C%2024%20Security%20Tests-brightgreen.svg)](#testing--security-checks)
 
