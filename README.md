@@ -1,5 +1,11 @@
 # `aegis-ioc-portal` — Vendor-Agnostic Firewall IoC Management Portal (1-by-1 CLI Exporters & EDL Threat Feeds)
 
+[![CI](https://github.com/joaocunhaciberseguranca-glitch/aegis-ioc-portal/actions/workflows/ci.yml/badge.svg)](https://github.com/joaocunhaciberseguranca-glitch/aegis-ioc-portal/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Security](https://img.shields.io/badge/OWASP-Hardened%20%7C%2024%20Security%20Tests-brightgreen.svg)](#testing--security-checks)
+
+> **Governance & Docs:** [SECURITY.md](./SECURITY.md) · [CHANGELOG.md](./CHANGELOG.md) · [CONTRIBUTING.md](./CONTRIBUTING.md)
+
 Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) across **any firewall** via **1-by-1 CLI script exporters** (FortiGate, Palo Alto PAN-OS, Cisco ASA/FTD, MikroTik, OPNsense/pfSense, Linux `nftables`, Windows Defender Firewall + Custom Template), **opt-in authenticated EDL Threat Feeds**, and an optional Fortinet FortiGate® lab API connector — built with a **safe-by-default demo mode**, TOTP MFA, SQLite persistence, HMAC tamper-evident audit logging, and automated security testing.
 
 > **Trademark & Independence Notice:** `aegis-ioc-portal` is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Fortinet, Inc.** FortiGate® and Fortinet® are registered trademarks of Fortinet, Inc.
