@@ -1,6 +1,6 @@
-# `aegis-ioc-portal` — Hardened Firewall IoC Management Portal (FortiGate® Connector)
+# `aegis-ioc-portal` — Vendor-Agnostic Firewall IoC Management Portal (1-by-1 CLI Exporters & EDL Threat Feeds)
 
-Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) and synchronizing blocklists with network firewalls (including a lab connector for Fortinet FortiGate® devices) — built with a **safe-by-default demo mode**, SQLite persistence, tamper-evident audit logging, and automated security testing.
+Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) across **any firewall** via **1-by-1 CLI script exporters** (FortiGate, Palo Alto PAN-OS, Cisco ASA/FTD, MikroTik, OPNsense/pfSense, Linux `nftables`, Windows Defender Firewall + Custom Template), **opt-in authenticated EDL Threat Feeds**, and an optional Fortinet FortiGate® lab API connector — built with a **safe-by-default demo mode**, TOTP MFA, SQLite persistence, HMAC tamper-evident audit logging, and automated security testing.
 
 > **Trademark & Independence Notice:** `aegis-ioc-portal` is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Fortinet, Inc.** FortiGate® and Fortinet® are registered trademarks of Fortinet, Inc.
 
