@@ -72,9 +72,8 @@ Store `anchor.txt` in immutable external storage and point `AUDIT_ANCHOR_FILE` t
 - **[soc-shield](https://github.com/joaocunhaciberseguranca-glitch/soc-shield)** — Offline log pseudonymization before external review.
 - **[endpoint-usb-dlp](https://github.com/joaocunhaciberseguranca-glitch/endpoint-usb-dlp)** & **[sysmon-wazuh-lab](https://github.com/joaocunhaciberseguranca-glitch/sysmon-wazuh-lab)** — Endpoint telemetry sources.
 
----
+## Privacy & Portfolio Note
+This repository is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Fortinet, Inc.** It contains no production keys, databases, logs, or real organizational data.
 
-### Resumo (PT-PT)
-**`aegis-ioc-portal`** — Portal Python/Flask endurecido para gestão de Indicadores de Compromisso (IoCs) e sincronização com firewalls (com conector de laboratório para Fortinet FortiGate®), com **modo de demonstração seguro por defeito** (`DEMO_MODE=true`), persistência SQLite, autenticação com MFA TOTP, proteção CSRF/XSS/CSP/SSRF, cadeia de auditoria HMAC e testes automatizados (`pytest`, `bandit`, `pip-audit`).
-
-> **Nota:** Projeto *open-source* independente, sem afiliação ou patrocínio da Fortinet, Inc. Repositório anonimizado para fins de portfólio e demonstração; não contém chaves, bases de dados, logs ou dados de qualquer entidade real.
+## License
+Released under the [MIT License](./LICENSE).
