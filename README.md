@@ -64,6 +64,12 @@ Store `anchor.txt` in immutable external storage and point `AUDIT_ANCHOR_FILE` t
 - Live-sync concurrency lock is per-process (use a distributed lock with multiple workers).
 - Direct dependencies are pinned in `requirements.txt`; generate a full hash-locked lockfile before production use.
 
+## Part of the Aegis Open-Source Cyber Defense Suite
+`fortigate-ioc-portal` serves as the **human-in-the-loop perimeter containment layer** alongside:
+- **[aegis-open](https://github.com/joaocunhaciberseguranca-glitch/aegis-open)** — Export external IoCs (`python -m aegis_open.cli ndr --input eve.json --out-iocs iocs.txt`) and import them here for human review and FortiGate synchronization. `aegis-open` also audits this repository automatically in CI.
+- **[soc-shield](https://github.com/joaocunhaciberseguranca-glitch/soc-shield)** — Offline log pseudonymization before external review.
+- **[endpoint-usb-dlp](https://github.com/joaocunhaciberseguranca-glitch/endpoint-usb-dlp)** & **[sysmon-wazuh-lab](https://github.com/joaocunhaciberseguranca-glitch/sysmon-wazuh-lab)** — Endpoint telemetry sources.
+
 ---
 
 ### Resumo (PT-PT)
