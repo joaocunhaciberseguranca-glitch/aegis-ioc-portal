@@ -1,6 +1,8 @@
-# FortiGate IoC Management Portal
+# `aegis-ioc-portal` — Hardened Firewall IoC Management Portal (FortiGate® Connector)
 
-Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) and synchronizing blocklists with Fortinet FortiGate firewalls — built with a **safe-by-default demo mode**, SQLite persistence, tamper-evident audit logging, and automated security testing.
+Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) and synchronizing blocklists with network firewalls (including a lab connector for Fortinet FortiGate® devices) — built with a **safe-by-default demo mode**, SQLite persistence, tamper-evident audit logging, and automated security testing.
+
+> **Trademark & Independence Notice:** `aegis-ioc-portal` is an independent open-source project and is **not affiliated with, endorsed by, or sponsored by Fortinet, Inc.** FortiGate® and Fortinet® are registered trademarks of Fortinet, Inc.
 
 > **Security notice:** `DEMO_MODE=true` and `ENABLE_LIVE_SYNC=false` are the defaults. Demo mode never contacts a firewall. Live synchronization modifies firewall objects, groups, and policies and must only be used in an explicitly authorized lab after configuration review and backup. This project is an educational/portfolio artifact and is **not certified for production**.
 
@@ -65,7 +67,7 @@ Store `anchor.txt` in immutable external storage and point `AUDIT_ANCHOR_FILE` t
 - Direct dependencies are pinned in `requirements.txt`; generate a full hash-locked lockfile before production use.
 
 ## Part of the Aegis Open-Source Cyber Defense Suite
-`fortigate-ioc-portal` serves as the **human-in-the-loop perimeter containment layer** alongside:
+`aegis-ioc-portal` serves as the **human-in-the-loop perimeter containment layer** alongside:
 - **[aegis-open](https://github.com/joaocunhaciberseguranca-glitch/aegis-open)** — Export external IoCs (`python -m aegis_open.cli ndr --input eve.json --out-iocs iocs.txt`) and import them here for human review and FortiGate synchronization. `aegis-open` also audits this repository automatically in CI.
 - **[soc-shield](https://github.com/joaocunhaciberseguranca-glitch/soc-shield)** — Offline log pseudonymization before external review.
 - **[endpoint-usb-dlp](https://github.com/joaocunhaciberseguranca-glitch/endpoint-usb-dlp)** & **[sysmon-wazuh-lab](https://github.com/joaocunhaciberseguranca-glitch/sysmon-wazuh-lab)** — Endpoint telemetry sources.
@@ -73,6 +75,6 @@ Store `anchor.txt` in immutable external storage and point `AUDIT_ANCHOR_FILE` t
 ---
 
 ### Resumo (PT-PT)
-Portal Python/Flask endurecido para gestão de Indicadores de Compromisso (IoCs) e sincronização com firewalls Fortinet FortiGate, com **modo de demonstração seguro por defeito** (`DEMO_MODE=true`), persistência SQLite, autenticação com MFA TOTP, proteção CSRF/XSS/CSP/SSRF, cadeia de auditoria HMAC e testes automatizados (`pytest`, `bandit`, `pip-audit`).
+**`aegis-ioc-portal`** — Portal Python/Flask endurecido para gestão de Indicadores de Compromisso (IoCs) e sincronização com firewalls (com conector de laboratório para Fortinet FortiGate®), com **modo de demonstração seguro por defeito** (`DEMO_MODE=true`), persistência SQLite, autenticação com MFA TOTP, proteção CSRF/XSS/CSP/SSRF, cadeia de auditoria HMAC e testes automatizados (`pytest`, `bandit`, `pip-audit`).
 
-> **Nota:** Repositório anonimizado para fins de portfólio e demonstração. Não contém chaves, bases de dados, logs ou dados de qualquer entidade real.
+> **Nota:** Projeto *open-source* independente, sem afiliação ou patrocínio da Fortinet, Inc. Repositório anonimizado para fins de portfólio e demonstração; não contém chaves, bases de dados, logs ou dados de qualquer entidade real.
