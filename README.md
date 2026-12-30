@@ -7,6 +7,8 @@ Hardened Python/Flask portal for managing Indicators of Compromise (IoCs) and sy
 > **Security notice:** `DEMO_MODE=true` and `ENABLE_LIVE_SYNC=false` are the defaults. Demo mode never contacts a firewall. Live synchronization modifies firewall objects, groups, and policies and must only be used in an explicitly authorized lab after configuration review and backup. This project is an educational/portfolio artifact and is **not certified for production**.
 
 ## Key Security Controls
+- **Universal 1-by-1 Firewall Script Exporter (`firewall_exporters.py`):** Generates injection-safe, idempotent 1-by-1 CLI blocklists for **FortiGate CLI**, **Palo Alto PAN-OS**, **Cisco ASA/FTD**, **MikroTik RouterOS**, **OPNsense/pfSense CSV**, **Linux `nftables`**, **Windows Defender Firewall (PowerShell)**, plain-text EDL, and a **Custom Any-Firewall Template** (`{value}`, `{obj_name}`, `{group}`) — zero firewall admin credentials required.
+- **Opt-In Authenticated EDL / Threat Feeds (`/feeds/ips.txt`, `/feeds/domains.txt`, `/feeds/all.txt`):** Disabled by default (`ENABLE_EDL_FEEDS=false`). When enabled with a `>= 24`-character `EDL_FEED_TOKEN`, firewalls supporting External Dynamic Lists (FortiGate Threat Feeds, Palo Alto EDL, OPNsense/pfSense, Sophos, Check Point) can poll blocklists over `Authorization: Bearer` with constant-time validation, rate limiting, and HMAC audit logging.
 - **Authentication & MFA:** Salted password hashing (Werkzeug), forced initial password change, TOTP MFA (pending secrets encrypted in SQLite via Fernet with 10-minute expiry), replay protection, and account lockout + SQLite-backed rate limiting.
 - **Session & Request Hardening:** CSRF token validation, Origin/Fetch Metadata checks, `fetch()`-based login flow, restrictive Content Security Policy (CSP), and session revocation via `token_version`.
 - **SSRF & TLS Protection (Live Sync):** Explicit host allowlist (`FORTIGATE_ALLOWED_HOSTS`), literal IPv4 enforcement in live mode (mitigating DNS rebinding), mandatory TLS verification (`FORTIGATE_CA_BUNDLE`), and explicit typed confirmation (`SINCRONIZAR`).
@@ -45,6 +47,15 @@ pip-audit -r requirements.txt
 ```
 
 `tests/conftest.py` isolates each test run in a temporary SQLite database and closes rotating log handlers cleanly on teardown (Windows-safe).
+
+## External Dynamic List (EDL / Threat Feed) Mode (Opt-In)
+To let any EDL-capable firewall poll `1 IoC per line` automatically without exposing firewall admin credentials:
+- Set `ENABLE_EDL_FEEDS=true`
+- Set `EDL_FEED_TOKEN=<random-token-at-least-24-chars>`
+- Point your firewall Threat Feed / EDL client over HTTPS with header `Authorization: Bearer <token>` to:
+  - `/feeds/ips.txt` (IPv4 IoCs only)
+  - `/feeds/domains.txt` (FQDN IoCs only)
+  - `/feeds/all.txt` (both IPs and FQDNs)
 
 ## Live Sync Configuration (Authorized Lab Only)
 Live synchronization is disabled by default. To test against an authorized lab FortiGate:

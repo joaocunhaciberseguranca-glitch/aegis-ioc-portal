@@ -31,7 +31,7 @@ jobs:
 
       - name: Run Bandit (SAST)
         if: matrix.python-version == '3.13'
-        run: python -m bandit -r app.py -ll
+        run: python -m bandit -r app.py firewall_exporters.py -ll
 
       - name: Run aegis-open White-Box Security Audit (SARIF 2.1.0)
         if: matrix.python-version == '3.13'

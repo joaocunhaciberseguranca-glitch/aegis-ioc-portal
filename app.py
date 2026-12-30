@@ -46,6 +46,8 @@ from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 from werkzeug.security import check_password_hash, generate_password_hash
 
+from firewall_exporters import SUPPORTED_VENDORS, render_firewall_script
+
 
 # =============================================================================
 # 1. CONFIGURAÇÃO
@@ -73,6 +75,8 @@ COOKIE_SECURE = _env_bool("FLASK_COOKIE_SECURE", True)
 MFA_OBRIGATORIO = _env_bool("MFA_OBRIGATORIO", True)
 DEMO_MODE = _env_bool("DEMO_MODE", True)
 ENABLE_LIVE_SYNC = _env_bool("ENABLE_LIVE_SYNC", False)
+ENABLE_EDL_FEEDS = _env_bool("ENABLE_EDL_FEEDS", False)
+EDL_FEED_TOKEN = os.getenv("EDL_FEED_TOKEN", "").strip()
 AUDIT_ANCHOR_FILE = os.getenv("AUDIT_ANCHOR_FILE", "")
 ALLOW_INSECURE_TLS = _env_bool("ALLOW_INSECURE_TLS", False)
 TRUSTED_PROXIES = _env_int("TRUSTED_PROXIES", 0)
@@ -1159,6 +1163,27 @@ _INDEX = """{% extends "base.html" %}
   </div>
   {% endif %}
   """ + _PW_CARD + """
+  <div class="card">
+    <h2>Exportar Script 1-a-1 (Qualquer Firewall)</h2>
+    <div class="body">
+      <form action="{{ url_for('export_firewall') }}" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label for="fw_vendor">Firewall / Formato de destino</label>
+        <select id="fw_vendor" name="vendor">
+          {% for k, meta in supported_vendors.items() %}
+          <option value="{{ k }}">{{ meta[0] }}</option>
+          {% endfor %}
+        </select>
+        <label for="fw_group">Nome do Grupo / Lista</label>
+        <input id="fw_group" type="text" name="group_name" value="AEGIS_BLOCKLIST" required maxlength="63" pattern="[A-Za-z0-9_.-]{1,63}">
+        <label for="custom_ip_tpl">Template Custom IP (só p/ opção Custom: {value}, {obj_name}, {group})</label>
+        <input id="custom_ip_tpl" type="text" name="custom_ip_tpl" maxlength="240" placeholder="block ip {value} group {group}">
+        <label for="custom_domain_tpl">Template Custom DNS (só p/ opção Custom)</label>
+        <input id="custom_domain_tpl" type="text" name="custom_domain_tpl" maxlength="240" placeholder="block fqdn {value} group {group}">
+        <p><button class="btn out" type="submit">Gerar Script 1-a-1</button></p>
+      </form>
+    </div>
+  </div>
   {% if role == 'admin' %}
   <div class="card">
     <h2>Formato dos nomes de objeto</h2>
@@ -1322,7 +1347,7 @@ app.jinja_env.loader = DictLoader({
 })
 app.jinja_env.globals.update(
     csrf_token=gerar_csrf_token, nonce=_nonce, idle_ms=SESSION_IDLE_MIN * 60 * 1000,
-    demo_mode=DEMO_MODE)
+    demo_mode=DEMO_MODE, supported_vendors=SUPPORTED_VENDORS)
 
 
 # =============================================================================
@@ -1599,6 +1624,69 @@ def export_regras():
     registar_auditoria("export_regras", f"n={len(dns) + len(ips)}")
     return Response("\n".join(linhas) + "\n", mimetype="text/plain",
                     headers={"Content-Disposition": "attachment; filename=regras_bloqueio.txt"})
+
+
+@app.route("/export/firewall", methods=["POST"])
+@requer(*PERM_LEITURA)
+def export_firewall():
+    vendor = request.form.get("vendor", "").strip().lower()
+    group_name = request.form.get("group_name", "AEGIS_BLOCKLIST").strip()
+    custom_ip_tpl = request.form.get("custom_ip_tpl", "")
+    custom_domain_tpl = request.form.get("custom_domain_tpl", "")
+    registos = _obter_iocs()
+    try:
+        script_txt, filename = render_firewall_script(
+            vendor=vendor,
+            records=registos,
+            group_name=group_name,
+            custom_ip_tpl=custom_ip_tpl,
+            custom_domain_tpl=custom_domain_tpl,
+        )
+    except ValueError as exc:
+        registar_auditoria("export_firewall_rejeitado", f"vendor={limpar_log(vendor, 32)} erro={limpar_log(exc, 80)}")
+        abort(400)
+    registar_auditoria("export_firewall_script", f"vendor={vendor} group={group_name} n={len(registos)}")
+    return Response(
+        script_txt,
+        mimetype="text/plain; charset=utf-8",
+        headers={"Content-Disposition": f"attachment; filename={filename}"},
+    )
+
+
+@app.route("/feeds/<feed_type>.txt", methods=["GET"])
+def edl_feed(feed_type: str):
+    """Opt-in External Dynamic List (EDL / Threat Feed) for firewalls polling 1 IoC per line."""
+    if not ENABLE_EDL_FEEDS or len(EDL_FEED_TOKEN) < 24:
+        abort(404)
+    if feed_type not in ("ips", "domains", "all"):
+        abort(404)
+
+    ip = request.remote_addr or "desconhecido"
+    if LIMITE_LOGIN_IP.bloqueado(f"edl:{ip}"):
+        abort(429)
+
+    auth = request.headers.get("Authorization", "")
+    if not auth.startswith("Bearer "):
+        LIMITE_LOGIN_IP.falha(f"edl:{ip}")
+        registar_auditoria("edl_feed_denied", f"feed={feed_type} motivo=missing_bearer", utilizador="edl-client")
+        abort(401)
+    supplied = auth[7:].strip()
+    if not supplied or not hmac.compare_digest(supplied.encode("utf-8"), EDL_FEED_TOKEN.encode("utf-8")):
+        LIMITE_LOGIN_IP.falha(f"edl:{ip}")
+        registar_auditoria("edl_feed_denied", f"feed={feed_type} motivo=invalid_token", utilizador="edl-client")
+        abort(401)
+
+    LIMITE_LOGIN_IP.limpar(f"edl:{ip}")
+    with db() as conn:
+        if feed_type == "ips":
+            rows = conn.execute("SELECT value FROM iocs WHERE type = 'IP' ORDER BY id").fetchall()
+        elif feed_type == "domains":
+            rows = conn.execute("SELECT value FROM iocs WHERE type = 'DOMAIN' ORDER BY id").fetchall()
+        else:
+            rows = conn.execute("SELECT value FROM iocs ORDER BY id").fetchall()
+    body = "\n".join(r["value"] for r in rows) + ("\n" if rows else "")
+    registar_auditoria("edl_feed_served", f"feed={feed_type} n={len(rows)}", utilizador="edl-client")
+    return Response(body, mimetype="text/plain; charset=utf-8")
 
 
 @app.route("/settings", methods=["POST"])
