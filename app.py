@@ -192,8 +192,8 @@ if TRUSTED_PROXIES > 0:
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=TRUSTED_PROXIES,
                             x_proto=TRUSTED_PROXIES, x_host=TRUSTED_PROXIES)
 
-logger.info("Cookie Secure=%s | MFA obrigatório=%s | Demo=%s | Proxies=%d",
-            COOKIE_SECURE, MFA_OBRIGATORIO, DEMO_MODE, TRUSTED_PROXIES)
+logger.info("Portal inicializado | Demo=%s | Proxies=%d",
+            "on" if DEMO_MODE else "off", TRUSTED_PROXIES)
 
 
 # =============================================================================

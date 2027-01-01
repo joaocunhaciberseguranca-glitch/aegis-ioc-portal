@@ -1,3 +1,5 @@
+import re
+
 import pytest
 from werkzeug.security import generate_password_hash
 
@@ -43,8 +45,8 @@ def test_all_builtin_vendor_exporters_render_1_by_1_scripts():
             assert fname.endswith(".txt")
         else:
             txt, fname = render_firewall_script(vendor, SAMPLE_RECORDS, group_name="SOC_BLK")
-            assert "198.51.100.42" in txt
-            assert "evil-c2.example.net" in txt
+            assert re.search(r"(?<![0-9.])198\.51\.100\.42(?![0-9.])", txt)
+            assert re.search(r"(?<![A-Za-z0-9.-])evil-c2\.example\.net\.?(?![A-Za-z0-9.-])", txt)
             assert fname
 
 
@@ -113,13 +115,15 @@ def test_edl_feeds_disabled_by_default_and_require_bearer_when_enabled(portal, m
     # Valid Bearer token -> 200 plain-text 1 IoC per line
     r_ips = c.get("/feeds/ips.txt", headers={"Authorization": f"Bearer {token}"})
     assert r_ips.status_code == 200
-    assert "198.51.100.77" in r_ips.data.decode("utf-8")
-    assert "beacon.example.org" not in r_ips.data.decode("utf-8")
+    ip_lines = r_ips.data.decode("utf-8").splitlines()
+    assert "198.51.100.77" in ip_lines
+    assert "beacon.example.org" not in ip_lines
 
     r_doms = c.get("/feeds/domains.txt", headers={"Authorization": f"Bearer {token}"})
     assert r_doms.status_code == 200
-    assert "beacon.example.org" in r_doms.data.decode("utf-8")
-    assert "198.51.100.77" not in r_doms.data.decode("utf-8")
+    dom_lines = r_doms.data.decode("utf-8").splitlines()
+    assert "beacon.example.org" in dom_lines
+    assert "198.51.100.77" not in dom_lines
 
     # Unknown feed path -> 404
     assert c.get("/feeds/secret.txt", headers={"Authorization": f"Bearer {token}"}).status_code == 404
